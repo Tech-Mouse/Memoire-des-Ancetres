@@ -28,7 +28,7 @@ const props = defineProps({
     <Heading as="h4" class="category--name">
       {{ name }}
     </Heading>
-    <div class="category--content">
+    <div class="category--content" :class="{ 'category--content-reverse': !photoPositionRight }">
       <ImageSmall v-if="! photoPositionRight && photos.length > 0" :images="photos" class="category--content--image" />
       <Text class="category--content--text">
         {{ value }}
@@ -60,6 +60,10 @@ const props = defineProps({
     justify-content: space-between;
     gap: 2rem;
     max-width: 100%;
+
+    &-reverse {
+      justify-content: start;
+    }
 
     &--text {
       word-wrap: break-word;
