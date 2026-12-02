@@ -18,6 +18,14 @@ const spouses = ref([]);
 const categories = ref([]);
 const children = ref([]);
 
+let photoPositionRight = true;
+
+const togglePhotoPosition = () => {
+  const before = photoPositionRight;
+  photoPositionRight = !photoPositionRight;
+  return before;
+};
+
 const fetchPerson = async (id) => {
   try {
     const res = await getPersonById(id);
@@ -50,6 +58,7 @@ watch(
   (newId) => {
     person_id.value = newId;
     fetchPerson(newId);
+    photoPositionRight = true;
   }
 );
 </script>
@@ -73,6 +82,8 @@ watch(
         :key="category.category_id"
         :name="category.name"
         :value="category.text"
+        :photoPositionRight="(category.photos && category.photos.length > 0) ? togglePhotoPosition() : photoPositionRight"
+        :photos="category.photos"
       />
     </Section>
   </div>

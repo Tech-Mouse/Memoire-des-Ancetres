@@ -1,4 +1,5 @@
 <script setup>
+import ImageSmall from "./ImageSmall.vue";
 import Heading from "./page/Heading.vue";
 import Text from "./page/Text.vue";
 
@@ -11,6 +12,14 @@ const props = defineProps({
     type: String,
     default: "Lorem Ipsum",
   },
+  photos: {
+    type: Array,
+    default: () => [],
+  },
+  photoPositionRight: {
+    type: Boolean,
+    default: true,
+  },
 });
 </script>
 
@@ -19,9 +28,13 @@ const props = defineProps({
     <Heading as="h4" class="category--name">
       {{ name }}
     </Heading>
-    <Text class="category--text">
-      {{ value }}
-    </Text>
+    <div class="category--content">
+      <ImageSmall v-if="! photoPositionRight && photos.length > 0" :images="photos" class="category--content--image" />
+      <Text class="category--content--text">
+        {{ value }}
+      </Text>
+      <ImageSmall v-if="photoPositionRight && photos.length > 0" :images="photos" class="category--content--image" />
+    </div>
   </div>
 </template>
 
@@ -39,10 +52,24 @@ const props = defineProps({
     color: $primaryColor;
   }
 
-  &--text {
-    word-wrap: break-word;
-    white-space: pre-wrap;
-    line-height: 1.2;
+  
+
+  &--content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2rem;
+    max-width: 100%;
+
+    &--text {
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      line-height: 1.2;
+    }
+
+    &--image {
+      max-width: 20%;
+    }
   }
 }
 </style>

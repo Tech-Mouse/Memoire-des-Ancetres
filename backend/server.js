@@ -104,6 +104,7 @@ async function getPersonHasCategories(personId) {
 export async function getPersonCategories(personId) {
   const personCategories = await getPersonHasCategories(personId);
   const categories = await getCategories();
+  const photos = await getAllPhotoPerson(personId);
 
   let validCategories = [];
 
@@ -114,10 +115,12 @@ export async function getPersonCategories(personId) {
           category_id: category.category_id,
           name: category.name,
           text: personCategory.text,
+          photos: photos ? photos.filter((photo) => photo?.category_id == category.category_id) : []
         });
       }
     }
   }
+
   return validCategories;
 }
 
@@ -352,4 +355,24 @@ export async function getAllPeopleUltimateInfo() {
     modifiedPeople.push(person);
   }
   return modifiedPeople;
+}
+
+async function getAllPhotoIdPerson(personId) {
+  const photos = await fetch("/Memoire-des-Ancetres/db/has_category_photo.json").then((res) => res.json()).catch((e) => {
+    console.error(e);
+  });
+  return photos?.filter((photo) => photo.person_id == personId);
+}
+
+export async function getAllPhotoPerson(personId) {
+  const photoIds = await getAllPhotoIdPerson(personId);
+  const allPhotos = await fetch("/Memoire-des-Ancetres/db/photo.json").then((res) => res.json()).catch((e) => {
+    console.error(e);
+  });
+  return photoIds?.map((photoId) => {
+    const photo = allPhotos.find((photo) => photo.photo_id == photoId.photo_id);
+    
+    return {category_id: photoId.category_id, person_id: photoId.person_id, photo_id: photoId.photo_id, photo_alt: photo?.photo_alt, photo_code: photo?.photo_code}
+  
+  });
 }
