@@ -1,5 +1,6 @@
 <script setup>
 import { ref, } from "vue";
+import Text from "./page/Text.vue";
 
 const props = defineProps({
   images: {
@@ -34,7 +35,10 @@ const makeLarger = (image) => {
     <div v-if="images.length > 1" class="image-small--arrow-left" @click="prevIndex()">
         <
     </div>
-    <img v-if="images.length > 0" :src="images[index].photo_code" :alt="images[index].photo_alt || 'Image'" class="image-small--image" @click="makeLarger(images[index])"/>
+    <div class="image-small--image-container">
+    <img v-if="images.length > 0" :src="images[index].photo_code" :alt="images[index].photo_alt || 'Image'" class="image-small--image-container--image" @click="makeLarger(images[index])"/>
+    <Text class="image-small--image-container--text">{{ images[index].photo_alt || 'Image' }}</Text>
+    </div>
     <div v-if="images.length > 1" class="image-small--arrow-right" @click="nextIndex()">
         >
     </div>
@@ -72,10 +76,23 @@ const makeLarger = (image) => {
         color: $primaryColor;
     }
 
-    &--image {
-        object-fit: cover;
-        cursor: pointer;
-        max-width: 80%;
+    &--image-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0.2rem;
+
+        &--text {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        &--image {
+            object-fit: cover;
+            cursor: pointer;
+            max-width: 100%;
+        }
     }
 }
 
