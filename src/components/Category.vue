@@ -61,6 +61,12 @@ const props = defineProps({
     gap: 2rem;
     max-width: 100%;
 
+    @media (max-width: $mobileTreshold) {
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
     &-reverse {
       justify-content: start;
     }
@@ -73,6 +79,10 @@ const props = defineProps({
 
     &--image {
       max-width: 20%;
+
+      @media (max-width: $mobileTreshold) {
+        max-width: 50%;
+      }
     }
   }
 }
