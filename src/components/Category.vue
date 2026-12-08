@@ -1,5 +1,5 @@
 <script setup>
-import ImageSmall from "./ImageSmall.vue";
+import ImageSmall from "./page/ImageSmall.vue";
 import Heading from "./page/Heading.vue";
 import Text from "./page/Text.vue";
 
