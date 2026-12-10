@@ -3,7 +3,7 @@ import { ref, watch, computed } from "vue";
 import { getSortedPeopleByCemeteryId, getAllFamilies, getPeopleByFamilyId, getCemeteriesByFamilyId, getAllPeopleUltimateInfo } from "../../backend/server.js";
 import { useRoute, useRouter } from "vue-router";
 
-import Hero from "@/components/Hero.vue";
+import Hero from "../components/Hero.vue";
 import PersonCard from "../components/PersonCard.vue";
 import Section from "../components/page/Section.vue";
 import Select from "../components/page/Select.vue";
@@ -117,33 +117,6 @@ watch(
   },
   { immediate: true }
 );
-
-// watch([selectedFamily, selectedCemetery, families], async ([newFamilyId, newCemeteryId, newFamilies]) => {
-//   if (!newFamilyId) return;
-//   if (!newCemeteryId) return;
-//   if (! families.value || families.value.length === 0) {
-//     allPeople.value = await getAllPeopleUltimateInfo();
-//     families.value = await getAllFamilies();
-//     const family = families.value.find(f => f.family_name.toLowerCase() === family_name.value.toLowerCase());
-//     selectedFamily.value = family ? family.family_id : families.value[0].family_id;
-//     return;
-//   }
-//   people.value = allPeople.value.filter(person => person.family.family_id === newFamilyId);
-//   cemeteries.value = Array.from(new Set(people.value.filter(person => person.cemetery.cemetery_id).map(person => person.cemetery)));
-
-//   const oldFamilyName = families.value.find(f => f.family_id === newFamilyId)?.family_name;
-//   if (family_name.value != oldFamilyName.toLowerCase()) {
-//     const newFamilyName = families.value.find(f => f.family_id === newFamilyId)?.family_name;
-//     family_name.value = newFamilyName;
-//     router.push( {path: `/${newFamilyName.toLowerCase()}`} );
-//   }
-//   if (! cemeteries.value.some(cemetery => cemetery.cemetery_id === newCemeteryId)) {
-//     selectedCemetery.value = cemeteries.value.length > 0 ? cemeteries.value[0].cemetery_id : 1;
-//     return;
-//   } 
-//   people.value = await getSortedPeopleByCemeteryId(newCemeteryId, people.value);
-// }, {immediate: true}
-// );
 </script>
 
 <template>
@@ -170,7 +143,7 @@ watch(
       class="cemetery--select"
     />
     <Legend boxColor="#a9c2a7" text="Personnes dans la tombe sélectionée" />
-    <Legend boxColor="#cfb5a9"text="Autres personnes" />
+    <Legend boxColor="#cfb5a9" text="Autres personnes" />
 
     <div class="person-cards">
       <PersonCard

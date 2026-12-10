@@ -52,8 +52,6 @@ const props = defineProps({
     color: $primaryColor;
   }
 
-  
-
   &--content {
     display: flex;
     flex-direction: row;

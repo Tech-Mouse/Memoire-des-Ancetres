@@ -1,24 +1,144 @@
-let allPeopleLength = 0;
+const DB_PATH = "/Memoire-des-Ancetres/db/";
 
+const cache = new Map();
+
+async function fetchWithCache(url) {
+  if (cache.has(url)) {
+    return cache.get(url);
+  }
+  const data = await fetch(`${DB_PATH}${url}`)
+  .then((res) => res.json())
+  .catch((e) => {
+    console.error(e);
+  });
+  cache.set(url, data);
+  return data;
+}
+
+/* ------- HELPER FUNCTIONS ------- */
 
 export async function getAllPeople() {
-  const people = await fetch("/Memoire-des-Ancetres/db/person.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return people;
+  return await fetchWithCache("person.json");
 }
 
-export async function getAllPeopleLength() {
-  if (allPeopleLength > 0) {
-    return allPeopleLength;
-  }
-  return await getAllPeople().then((people) => {
-    allPeopleLength = people.length;
-    return allPeopleLength;
-  });
+async function getCategories() {
+  return await fetchWithCache("category.json");
 }
+
+async function getHasCategories() {
+  return await fetchWithCache("has_category.json");
+}
+
+async function getIsParentOf() {
+  return await fetchWithCache("is_parent_of.json");
+}
+
+async function getIsSpouseOf() {
+  return await fetchWithCache("is_spouse_of.json");
+}
+
+export async function getAllCemeteries() {
+  return await fetchWithCache("cemetery.json");
+}
+
+export async function getCemeteriesOfFamilies() {
+  return await fetchWithCache("cemetery_of_family.json");
+}
+
+export async function getAllFamilies() {
+  return await fetchWithCache("family.json");
+}
+
+export async function getIsMemberOf() {
+  return await fetchWithCache("is_member_of.json");
+}
+
+async function getIsBuriedAt() {
+  return await fetchWithCache("is_buried_at.json");
+}
+
+export async function getAllPhotos() {
+  return await fetchWithCache("photo.json");
+}
+
+/* Simple filters */
+
+export async function getPersonById(id) {
+  const people = await getAllPeople();
+  return people.find((person) => person.person_id == id);
+}
+
+export async function getCategoryById(id) {
+  const categories = await getCategories();
+  return categories.find((category) => category.category_id == id);
+}
+
+export async function getCategoryByName(name) {
+  const categories = await getCategories();
+  return categories.find((category) => category.name == name);
+}
+
+async function getPersonHasCategories(personId) {
+  const hasCategories = await getHasCategories();
+  return hasCategories.filter((entry) => entry.person_id == personId);
+}
+
+async function getIsChildOfPerson(personId) {
+  const isParent = await getIsParentOf();
+  return isParent.filter((entry) => entry.parent_id == personId);
+}
+
+async function getIsParentOfPerson(personId) {
+  const personParents = await getIsParentOf();
+  return personParents.filter((entry) => entry.child_id == personId);
+}
+
+async function getSpouseEntriesAsWife(personId) {
+  const allSpouses = await getIsSpouseOf();
+  return allSpouses.filter((entry) => entry.wife_id == personId);
+}
+
+async function getSpouseEntriesAsHusband(personId) {
+  const allSpouses = await getIsSpouseOf();
+  return allSpouses.filter((entry) => entry.husband_id == personId);
+}
+
+export async function getCemeteryById(id) {
+  const cemeteries = await getAllCemeteries();
+  return cemeteries.find((cemetery) => cemetery.cemetery_id == id);
+}
+
+async function getIsBuriedOnCemetery(cemeteryId) {
+  const allEntries = await getIsBuriedAt();
+  return allEntries.filter((entry) => entry.cemetery_id == cemeteryId);
+}
+
+export async function getFamilyById(familyId) {
+  const families = await getAllFamilies();
+  return families.find((family) => family.family_id == familyId);
+}
+
+export async function getFamiliesByPerson(personId) {
+  const isMemberOf = await getIsMemberOf();
+  const families = isMemberOf.filter((entry) => entry.person_id == personId);
+  return families.map((entry) => getFamilyById(entry.family_id));
+}
+
+export async function getCemeteriesByFamilyId(familyId) {
+  const cemeteries = await getAllCemeteries();
+  const cemeteryOfFamily = await getCemeteriesOfFamilies();
+
+  const familyCemeteries = cemeteryOfFamily.filter((entry) => entry.family_id == familyId);
+  return cemeteries.filter((cemetery) => familyCemeteries.some((entry) => entry.cemetery_id == cemetery.cemetery_id));
+}
+
+async function getAllPhotoIdPerson(personId) {
+  const photos = await fetchWithCache("has_category_photo.json");
+  return photos?.filter((photo) => photo.person_id == personId);
+}
+
+
+/* Complex Queries */
 
 export async function getLimitedPeopleWithCemeteries(people) {
   const allCemeteries = await getAllCemeteries();
@@ -61,46 +181,6 @@ export async function getSortedPeopleByCemeteryId(cemeteryId, people) {
   });
 }
 
-export async function getPersonById(id) {
-  const people = await getAllPeople();
-  return people.find((person) => person.person_id == id);
-}
-
-async function getCategories() {
-  const categories = await fetch("/Memoire-des-Ancetres/db/category.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return categories;
-}
-
-async function getCategoryById(id) {
-  const categories = await getCategories();
-  return categories.find((category) => category.category_id == id);
-}
-
-async function getCategoryByName(name) {
-  const categories = await getCategories();
-  return categories.find((category) => category.name == name);
-}
-
-async function getHasCategories() {
-  const hasCategories = await fetch(
-    "/Memoire-des-Ancetres/db/has_category.json"
-  )
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return hasCategories;
-}
-
-async function getPersonHasCategories(personId) {
-  const hasCategories = await getHasCategories();
-  return hasCategories.filter((entry) => entry.person_id == personId);
-}
-
 export async function getPersonCategories(personId) {
   const personCategories = await getPersonHasCategories(personId);
   const categories = await getCategories();
@@ -124,20 +204,6 @@ export async function getPersonCategories(personId) {
   return validCategories;
 }
 
-async function getIsParentOf() {
-  const isParentOf = await fetch("/Memoire-des-Ancetres/db/is_parent_of.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return isParentOf;
-}
-
-async function getIsParentOfPerson(personId) {
-  const personParents = await getIsParentOf();
-  return personParents.filter((entry) => entry.child_id == personId);
-}
-
 export async function getParents(personId) {
   const parentEntries = await getIsParentOfPerson(personId);
   const people = await getAllPeople();
@@ -155,11 +221,6 @@ export async function getParents(personId) {
   return parents;
 }
 
-async function getIsChildOfPerson(personId) {
-  const isParent = await getIsParentOf();
-  return isParent.filter((entry) => entry.parent_id == personId);
-}
-
 export async function getChildren(personId) {
   const childrenEntries = await getIsChildOfPerson(personId);
   const people = await getAllPeople();
@@ -174,25 +235,6 @@ export async function getChildren(personId) {
     }
   }
   return children;
-}
-
-async function getIsSpouseOf() {
-  const isSpouses = await fetch("/Memoire-des-Ancetres/db/is_spouse_of.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return isSpouses;
-}
-
-async function getSpouseEntriesAsWife(personId) {
-  const allSpouses = await getIsSpouseOf();
-  return allSpouses.filter((entry) => entry.wife_id == personId);
-}
-
-async function getSpouseEntriesAsHusband(personId) {
-  const allSpouses = await getIsSpouseOf();
-  return allSpouses.filter((entry) => entry.husband_id == personId);
 }
 
 export async function getSpouses(personId) {
@@ -217,34 +259,6 @@ export async function getSpouses(personId) {
   return allSpouses;
 }
 
-export async function getAllCemeteries() {
-  const cemeteries = await fetch("/Memoire-des-Ancetres/db/cemetery.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return cemeteries;
-}
-
-export async function getCemeteryById(id) {
-  const cemeteries = await getAllCemeteries();
-  return cemeteries.find((cemetery) => cemetery.cemetery_id == id);
-}
-
-async function getIsBuriedAt() {
-  const isBuriedAt = await fetch("/Memoire-des-Ancetres/db/is_buried_at.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return isBuriedAt;
-}
-
-async function getIsBuriedOnCemetery(cemeteryId) {
-  const allEntries = await getIsBuriedAt();
-  return allEntries.filter((entry) => entry.cemetery_id == cemeteryId);
-}
-
 export async function getPeopleAtCemetery(cemeteryId) {
   const people = await getAllPeople();
   const peopleCemeteryEntries = await getIsBuriedOnCemetery(cemeteryId);
@@ -264,28 +278,9 @@ export async function getPeopleAtCemetery(cemeteryId) {
 
 export async function getCemeteryByPerson(personId) {
   const isBuriedAt = await getIsBuriedAt();
-  const cemeteryId = isBuriedAt
-    .filter((entry) => entry.person_id == personId)
+  const cemeteryId = isBuriedAt.filter((entry) => entry.person_id == personId)
     .at(0).cemetery_id;
   return getCemeteryById(cemeteryId);
-}
-
-export async function getAllFamilies() {
-  const families = await fetch("/Memoire-des-Ancetres/db/family.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return families;
-}
-
-export async function getIsMemberOf() {
-  const isMemberOf = await fetch("/Memoire-des-Ancetres/db/is_member_of.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-    return isMemberOf;
 }
 
 export async function getPeopleByFamilyId(familyId) {
@@ -304,36 +299,18 @@ export async function getPeopleByFamilyId(familyId) {
   return familyMembers;
 }
 
-export async function getFamiliesByPerson(personId) {
-  const isMemberOf = await getIsMemberOf();
-  const families = isMemberOf.filter((entry) => entry.person_id == personId);
-  return families.map((entry) => getFamilyById(entry.family_id));
+export async function getAllPhotoPerson(personId) {
+  const photoIds = await getAllPhotoIdPerson(personId);
+  const allPhotos = await getAllPhotos();
+  return photoIds?.map((photoId) => {
+    const photo = allPhotos.find((photo) => photo.photo_id == photoId.photo_id);
+    
+    return {category_id: photoId.category_id, person_id: photoId.person_id, photo_id: photoId.photo_id, photo_alt: photo?.photo_alt, photo_code: photo?.photo_code}
+  
+  });
 }
 
-
-export async function getFamilyById(familyId) {
-  const families = await getAllFamilies();
-  return families.find((family) => family.family_id == familyId);
-}
-
-export async function getCemeteriesOfFamilies() {
-  const cemeteriesOfFamilies = await fetch("/Memoire-des-Ancetres/db/cemetery_of_family.json")
-    .then((res) => res.json())
-    .catch((e) => {
-      console.error(e);
-    });
-  return cemeteriesOfFamilies;
-}
-
-export async function getCemeteriesByFamilyId(familyId) {
-  const cemeteries = await getAllCemeteries();
-  const cemeteryOfFamily = await getCemeteriesOfFamilies();
-
-  const familyCemeteries = cemeteryOfFamily.filter((entry) => entry.family_id == familyId);
-  return cemeteries.filter((cemetery) => familyCemeteries.some((entry) => entry.cemetery_id == cemetery.cemetery_id));
-}
-
-
+/* ULTIMATE QUERIES */
 
 export async function getAllPeopleUltimateInfo() {
   const people = await getAllPeople();
@@ -355,24 +332,4 @@ export async function getAllPeopleUltimateInfo() {
     modifiedPeople.push(person);
   }
   return modifiedPeople;
-}
-
-async function getAllPhotoIdPerson(personId) {
-  const photos = await fetch("/Memoire-des-Ancetres/db/has_category_photo.json").then((res) => res.json()).catch((e) => {
-    console.error(e);
-  });
-  return photos?.filter((photo) => photo.person_id == personId);
-}
-
-export async function getAllPhotoPerson(personId) {
-  const photoIds = await getAllPhotoIdPerson(personId);
-  const allPhotos = await fetch("/Memoire-des-Ancetres/db/photo.json").then((res) => res.json()).catch((e) => {
-    console.error(e);
-  });
-  return photoIds?.map((photoId) => {
-    const photo = allPhotos.find((photo) => photo.photo_id == photoId.photo_id);
-    
-    return {category_id: photoId.category_id, person_id: photoId.person_id, photo_id: photoId.photo_id, photo_alt: photo?.photo_alt, photo_code: photo?.photo_code}
-  
-  });
 }

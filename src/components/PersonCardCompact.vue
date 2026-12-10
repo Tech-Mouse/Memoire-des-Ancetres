@@ -1,5 +1,4 @@
 <script setup>
-import Heading from "./page/Heading.vue";
 import Link from "./page/Link.vue";
 import Text from "./page/Text.vue";
 

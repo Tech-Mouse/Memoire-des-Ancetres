@@ -1,4 +1,5 @@
 <script setup>
+import { clamp } from '/backend/utils';
 
 const props = defineProps({
     left: {
@@ -11,9 +12,6 @@ const props = defineProps({
     }
 });
 
-const clamp = (value, min, max) => {
-    return Math.min(Math.max(value, min), max);
-};
 
 const sizeDot = (count) => {
     if (count === 0) {

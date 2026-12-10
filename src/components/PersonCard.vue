@@ -61,9 +61,9 @@ onMounted(async () => {
       class="person-card--photo"
     />
     <div class="person-card--information">
-      <Heading as="h5" pb="1.5" innerClass="person-card--header">{{
-        name
-      }}</Heading>
+      <Heading as="h5" pb="1.5" innerClass="person-card--header">
+        {{ name }}
+      </Heading>
       <div class="person-card--year">
         <Text v-if="birth" class="person-card--year__dob">{{ birth }}</Text>
         <Text v-if="death" class="person-card--year__dod">{{ death }}</Text>

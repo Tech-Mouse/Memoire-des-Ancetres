@@ -86,9 +86,6 @@ onMounted(() => {
     &:hover {
       cursor: pointer;
     }
-
-    &--option {
-    }
   }
 }
 </style>
